@@ -47,9 +47,9 @@
     @if($pestanaActiva === 'mensual')
     @if($dentroDePlazo)
         <div class="ranking-banner">
-            <strong>Plazo habilitado (Días 1 al 3 de {{ $etiquetaPublicacion }}):</strong>
+            <strong>Plazo habilitado (Días 1 al 15 de {{ $etiquetaPublicacion }}):</strong>
             Registra manualmente a los participantes de los <strong>tres puestos fijos</strong> para el desempeño de <strong>{{ $etiquetaDesempeno }}</strong>
-            hasta el día 3 de {{ $etiquetaPublicacion }} a las 11:59 p. m. (Hora Perú: {{ $ahoraLima->format('d/m/Y H:i') }}).
+            hasta el día 15 de {{ $etiquetaPublicacion }} a las 11:59 p. m. (Hora Perú: {{ $ahoraLima->format('d/m/Y H:i') }}).
             <br>
             Progreso del período: <strong>{{ $totalRegistrados }} / 3 puestos completados</strong>
             @if($rankingActual)
@@ -216,7 +216,7 @@
         <div class="ranking-banner locked">
             <strong>Plazo cerrado (A partir del día 4 de {{ $etiquetaPublicacion }}):</strong>
             El plazo para preparar, publicar o modificar el ranking del desempeño de <strong>{{ $etiquetaDesempeno }}</strong>
-            finalizó el día 3 de {{ $etiquetaPublicacion }} a las 11:59 p. m. El período actual se encuentra bloqueado automáticamente.
+            finalizó el día 15 de {{ $etiquetaPublicacion }} a las 11:59 p. m. El período actual se encuentra bloqueado automáticamente.
         </div>
     @endif
 
@@ -246,7 +246,7 @@
     @elseif(! $dentroDePlazo)
         <div class="card-box" style="margin-top: 1.5rem; text-align: center; color: var(--muted);">
             <p>
-                El ranking correspondiente al desempeño de <strong>{{ $etiquetaDesempeno }}</strong> no fue publicado durante los días 1 al 3 de {{ $etiquetaPublicacion }}.
+                El ranking correspondiente al desempeño de <strong>{{ $etiquetaDesempeno }}</strong> no fue publicado durante los días 1 al 15 de {{ $etiquetaPublicacion }}.
                 Por regla de negocio, no se permite su publicación fuera de plazo. El próximo período se habilitará el día 1 del siguiente mes.
             </p>
         </div>

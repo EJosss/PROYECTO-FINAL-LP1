@@ -50,6 +50,9 @@
     <meta name="twitter:image" content="{{ $seoImagen }}">
 
     <title>{{ $seoTitulo }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ filemtime(public_path('css/styles.css')) }}">
     <script type="application/ld+json">{!! json_encode($esquemaOrganizacion, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @if(! empty($datosEstructurados))
@@ -104,7 +107,17 @@
                 <p>{{ $contacto->horario_sabados }}</p>
             </div>
         </div>
-        <div class="footer-bottom">© {{ now('America/Lima')->year }} {{ $contacto->nombre_empresa }}. Todos los derechos reservados.</div>
+        <div class="footer-bottom">
+            <span>© {{ now('America/Lima')->year }} {{ $contacto->nombre_empresa }}. Todos los derechos reservados.</span>
+            <span aria-hidden="true"> · </span>
+            <a href="{{ route('legal.privacidad') }}">Política de Privacidad</a>
+            <span aria-hidden="true"> · </span>
+            <a href="{{ route('legal.terminos') }}">Términos y Condiciones</a>
+            <span aria-hidden="true"> · </span>
+            <a href="{{ auth()->check() ? route('admin.propiedades') : route('login') }}" rel="nofollow">
+                {{ auth()->check() ? 'Panel administrativo' : 'Acceso personal' }}
+            </a>
+        </div>
     </footer>
 
     <a

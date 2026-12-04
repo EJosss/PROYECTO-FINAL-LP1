@@ -30,6 +30,8 @@ Route::get('/propiedades', PaginaPropiedades::class)->name('propiedades');
 Route::get('/oficinas', PaginaOficinas::class)->name('oficinas');
 Route::get('/oficinas/{oficina}', PaginaPropiedadesOficina::class)->name('oficinas.propiedades');
 Route::get('/contacto', PaginaContacto::class)->name('contacto');
+Route::view('/politica-de-privacidad', 'publico.politica-privacidad')->name('legal.privacidad');
+Route::view('/terminos-y-condiciones', 'publico.terminos-condiciones')->name('legal.terminos');
 
 // Único controlador tradicional (__invoke): responde JSON sin estado para monitoreo de salud (200 / 503)
 Route::get('/salud', EstadoSistemaController::class)->name('sistema.salud');
@@ -44,6 +46,8 @@ Route::get('/sitemap.xml', function () {
         ['loc' => route('propiedades'), 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => route('oficinas'), 'changefreq' => 'weekly', 'priority' => '0.8'],
         ['loc' => route('contacto'), 'changefreq' => 'monthly', 'priority' => '0.7'],
+        ['loc' => route('legal.privacidad'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+        ['loc' => route('legal.terminos'), 'changefreq' => 'yearly', 'priority' => '0.3'],
     ];
 
     // Agrega dinámicamente cada oficina oficial (arequipa, lima, moquegua, puno)
@@ -68,6 +72,22 @@ Route::get('/sitemap.xml', function () {
 
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->name('sitemap');
+
+// Robots.txt dinámico: emite siempre la URL absoluta del sitemap (requerida por Google Search Console)
+Route::get('/robots.txt', function () {
+    $lineas = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin',
+        'Disallow: /admin/',
+        'Disallow: /livewire/',
+        '',
+        'Sitemap: ' . route('sitemap'),
+        '',
+    ];
+
+    return response(implode("\n", $lineas), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('robots');
 
 // ============================================================================
 // ZONA 3: AUTENTICACIÓN (Login solo para invitados y Logout protegido por POST)

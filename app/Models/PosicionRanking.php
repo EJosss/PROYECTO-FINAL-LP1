@@ -42,7 +42,7 @@ class PosicionRanking extends Model
             $ranking = $posicion->rankingMensual()->first();
 
             if (! $ranking || ! $ranking->puedeModificarse()) {
-                throw new DomainException('No se pueden modificar las posiciones de un ranking cerrado, vencido o fuera del plazo de los 3 primeros días.');
+                throw new DomainException('No se pueden modificar las posiciones de un ranking cerrado, vencido o fuera del plazo de los ' . RankingMensual::DIA_LIMITE_GESTION . ' primeros días.');
             }
 
             if (! in_array((int) $posicion->puesto, [1, 2, 3], true)) {

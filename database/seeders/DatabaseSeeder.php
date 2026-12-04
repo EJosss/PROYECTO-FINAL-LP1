@@ -12,28 +12,26 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 0. Usuarios iniciales del panel administrativo
-        Usuario::updateOrCreate(
-            ['correo' => 'admin@remaxzona.com'],
-            [
+        // 0. Usuarios iniciales del panel administrativo (solo si la tabla está vacía, para no recrear claves iniciales en producción)
+        if (Usuario::count() === 0) {
+            Usuario::create([
+                'correo' => 'admin@remaxzona.com',
                 'nombre' => 'Administrador RE/MAX Zona',
                 'password' => 'admin12345',
                 'rol' => Usuario::ROL_ADMINISTRADOR,
                 'activo' => true,
                 'tema' => Usuario::TEMA_CLARO,
-            ]
-        );
+            ]);
 
-        Usuario::updateOrCreate(
-            ['correo' => 'marketing@remaxzona.com'],
-            [
+            Usuario::create([
+                'correo' => 'marketing@remaxzona.com',
                 'nombre' => 'Marketing RE/MAX Zona',
                 'password' => 'marketing12345',
                 'rol' => Usuario::ROL_MARKETING,
                 'activo' => true,
                 'tema' => Usuario::TEMA_CLARO,
-            ]
-        );
+            ]);
+        }
 
         // 1. Configuración única de contacto
         ConfiguracionContacto::obtenerUnica();

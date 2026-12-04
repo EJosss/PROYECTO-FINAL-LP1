@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Guía de Lanzamiento a Producción — RE/MAX Zona Inmobiliaria</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 16mm 15mm 18mm 15mm;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+            color: #16253b;
+            font-size: 10.5pt;
+            line-height: 1.55;
+            margin: 0;
+            background: #ffffff;
+        }
+        .cover {
+            background: linear-gradient(135deg, #1b2e4b 0%, #003da5 100%);
+            color: #ffffff;
+            padding: 26px 28px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            border-bottom: 5px solid #dc1c2e;
+        }
+        .cover .eyebrow {
+            font-size: 9pt;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffd166;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+        }
+        .cover h1 {
+            margin: 0 0 8px 0;
+            font-size: 20pt;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+        .cover p {
+            margin: 0;
+            color: #e2e8f0;
+            font-size: 10.5pt;
+        }
+        .meta-bar {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 9pt;
+            color: #cbd5e1;
+        }
+        h2 {
+            color: #003da5;
+            font-size: 13pt;
+            margin: 20px 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #e2e8f0;
+            page-break-after: avoid;
+        }
+        h3 {
+            color: #1b2e4b;
+            font-size: 10.8pt;
+            margin: 12px 0 6px 0;
+            page-break-after: avoid;
+        }
+        p { margin: 0 0 8px 0; }
+        ul, ol {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+        }
+        li { margin-bottom: 4px; }
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 9pt;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 11px 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 8.6pt;
+            line-height: 1.45;
+            margin: 8px 0 12px 0;
+            page-break-inside: avoid;
+        }
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: inherit;
+        }
+        .callout {
+            background: #f8fafc;
+            border-left: 4px solid #003da5;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0 12px 0;
+            page-break-inside: avoid;
+        }
+        .callout--warn {
+            background: #fef2f2;
+            border-left-color: #dc1c2e;
+        }
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li {
+            padding: 4px 0 4px 24px;
+            position: relative;
+        }
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 2px;
+            top: 3px;
+            color: #003da5;
+            font-weight: 700;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 9.2pt;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 9px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #1b2e4b;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        tr:nth-child(even) td { background: #f8fafc; }
+        .section-block { page-break-inside: avoid; }
+        footer {
+            margin-top: 22px;
+            padding-top: 10px;
+            border-top: 1px solid #cbd5e1;
+            text-align: center;
+            font-size: 8.5pt;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <header class="cover">
+        <p class="eyebrow">Manual Operativo de Despliegue · DirectAdmin (Perú)</p>
+        <h1>Guía de Lanzamiento a Producción<br>RE/MAX Zona Inmobiliaria</h1>
+        <p>Procedimiento paso a paso para publicar el portal inmobiliario (Laravel 13 + Livewire 4) en hosting o servidor DirectAdmin de forma segura y verificable.</p>
+        <div class="meta-bar">
+            <span><strong>Stack:</strong> PHP 8.3/8.4 · Laravel 13 · Livewire 4 · MySQL</span>
+            <span><strong>Panel destino:</strong> DirectAdmin (Linux / Apache)</span>
+            <span><strong>Pruebas verificadas:</strong> 46/46 aprobadas</span>
+        </div>
+    </header>
+
+    <div class="section-block">
+        <h2>1. Requisitos previos en DirectAdmin</h2>
+        <ul>
+            <li><strong>PHP:</strong> versión <strong>8.3</strong> o <strong>8.4</strong> (<em>Domain Setup → PHP Version Selector</em>).</li>
+            <li><strong>Extensiones PHP activas:</strong> <code>pdo_mysql</code>, <code>gd</code> (con soporte WebP), <code>zip</code>, <code>mbstring</code>, <code>openssl</code>, <code>fileinfo</code>, <code>xml</code>, <code>ctype</code>, <code>bcmath</code>, <code>intl</code>.</li>
+            <li><strong>Base de datos:</strong> MySQL <strong>8.0+</strong> o MariaDB <strong>10.6+</strong>.</li>
+            <li><strong>SSL:</strong> Certificado gratuito <strong>Let's Encrypt</strong> disponible para el dominio.</li>
+        </ul>
+    </div>
+
+    <div class="section-block">
+        <h2>2. Preparar el paquete desde tu PC</h2>
+        <p>Comprime el proyecto en un archivo <code>.zip</code> <strong>excluyendo</strong> archivos locales o temporales:</p>
+        <ul>
+            <li><strong>NO incluir:</strong> <code>.env</code>, <code>.git/</code>, <code>.phpunit.result.cache</code>, <code>storage/logs/*.log</code>, <code>storage/framework/cache/data/*</code>, <code>storage/framework/sessions/*</code>, <code>storage/framework/views/*</code>, <code>storage/app/private/respaldos/*</code>.</li>
+            <li><strong>Carpeta <code>vendor/</code>:</strong> Si tienes SSH + Composer en DirectAdmin, exclúyela y ejecútala en el servidor. Si <strong>no</strong> tienes SSH/Composer, corre localmente <code>composer install --no-dev --optimize-autoloader</code> e incluye <code>vendor/</code> en el ZIP.</li>
+        </ul>
+    </div>
+
+    <div class="section-block">
+        <h2>3. Crear la base de datos en DirectAdmin</h2>
+        <ol>
+            <li>Ingresa a <strong>Account Manager → MySQL Management → Create new Database</strong>.</li>
+            <li>Crea la base de datos y un usuario dedicado con contraseña fuerte (DirectAdmin suele anteponer el prefijo de tu cuenta, ej. <code>miusuario_remax</code>).</li>
+            <li>Guarda los datos: <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code> y <code>DB_HOST</code> (usualmente <code>127.0.0.1</code>).</li>
+        </ol>
+    </div>
+
+    <h2>4. Subir archivos con estructura segura (fuera de <code>public_html</code>)</h2>
+    <p>Para que <code>.env</code>, <code>storage/</code>, <code>vendor/</code> y el código fuente nunca sean accesibles desde internet, separa la aplicación de <code>public_html</code>:</p>
+    <pre><code>/home/TU_USUARIO/domains/tudominio.com/
+├── remax_app/          ← Aquí descomprimes TODO el proyecto Laravel
+└── public_html/        ← Aquí va ÚNICAMENTE el contenido de remax_app/public/</code></pre>
+    <ol>
+        <li>Crea <code>remax_app</code> dentro de <code>/home/TU_USUARIO/domains/tudominio.com/</code> y descomprime ahí el proyecto.</li>
+        <li>Vacía <code>public_html/</code> y copia dentro todo el contenido de <code>remax_app/public/</code> (<code>.htaccess</code>, <code>index.php</code>, <code>favicon.*</code>, <code>apple-touch-icon.png</code>, <code>css/</code>, <code>images/</code>).</li>
+        <li>Edita <code>public_html/index.php</code> para apuntar a <code>../remax_app/</code>:</li>
+    </ol>
+    <pre><code>&lt;?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+if (file_exists($maintenance = __DIR__.'/../remax_app/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+require __DIR__.'/../remax_app/vendor/autoload.php';
+
+/** @var Application $app */
+$app = require_once __DIR__.'/../remax_app/bootstrap/app.php';
+
+$app-&gt;handleRequest(Request::capture());</code></pre>
+    <p>4. Crea el enlace simbólico para las imágenes subidas desde el panel:</p>
+    <pre><code>ln -s /home/TU_USUARIO/domains/tudominio.com/remax_app/storage/app/public \
+      /home/TU_USUARIO/domains/tudominio.com/public_html/storage</code></pre>
+
+    <h2>5. Configurar el archivo <code>.env</code> de producción</h2>
+    <p>Copia <code>.env.production.example</code> como <code>.env</code> dentro de <code>remax_app/</code> y completa tu dominio real y credenciales de MySQL:</p>
+    <pre><code>APP_NAME="RE/MAX Zona Inmobiliaria"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_TIMEZONE=America/Lima
+APP_URL=https://tudominio.com
+
+APP_LOCALE=es
+APP_FALLBACK_LOCALE=es
+APP_FAKER_LOCALE=es_PE
+
+BCRYPT_ROUNDS=12
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tuusuario_remax
+DB_USERNAME=tuusuario_remaxuser
+DB_PASSWORD=CLAVE_MUY_SEGURA
+
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
+FILESYSTEM_DISK=public
+CACHE_STORE=file
+QUEUE_CONNECTION=sync</code></pre>
+    <div class="callout callout--warn">
+        <strong>Seguridad crítica:</strong> Nunca dejes <code>APP_DEBUG=true</code> ni <code>APP_ENV=local</code> en producción.
+    </div>
+
+    <div class="section-block">
+        <h2>6. Permisos, migraciones y optimización</h2>
+        <p>Desde SSH dentro de <code>/home/TU_USUARIO/domains/tudominio.com/remax_app</code>:</p>
+        <pre><code>composer install --no-dev --optimize-autoloader
+php artisan key:generate --force
+chmod -R 775 storage bootstrap/cache
+php artisan migrate --force
+php artisan db:seed --force
+php artisan optimize</code></pre>
+    </div>
+
+    <div class="section-block">
+        <h2>7. SSL (HTTPS) y Tareas Programadas (Cron) en DirectAdmin</h2>
+        <h3>Activar HTTPS obligatorio</h3>
+        <ol>
+            <li>Ve a <strong>Account Manager → SSL Certificates</strong> y genera el certificado automático <strong>Let's Encrypt</strong> para <code>tudominio.com</code> y <code>www.tudominio.com</code>.</li>
+            <li>En <strong>Domain Setup → tudominio.com</strong>, activa <strong>Force SSL with https redirect</strong>.</li>
+        </ol>
+        <h3>Configurar Cron Job (monitoreo y respaldos)</h3>
+        <p>En <strong>Advanced Features → Cron Jobs</strong>, agrega una tarea cada minuto (<code>* * * * *</code>):</p>
+        <pre><code>/usr/local/bin/php /home/TU_USUARIO/domains/tudominio.com/remax_app/artisan schedule:run &gt;/dev/null 2&gt;&amp;1</code></pre>
+        <div class="callout">
+            <strong>Respaldo externo recomendado:</strong> El cron ejecuta <code>sistema:verificar-salud</code> cada 5 min y <code>sistema:respaldar</code> a las 02:30 a. m. Además, configura los respaldos automáticos de DirectAdmin o descarga periódicamente <code>remax_app/storage/app/private/respaldos/</code> a Google Drive / S3.
+        </div>
+    </div>
+
+    <div class="section-block">
+        <h2>8. Configuración inicial dentro del Panel Administrativo</h2>
+        <ol>
+            <li>Ingresa a <code>https://tudominio.com/admin/login</code>.</li>
+            <li><strong>Cambia inmediatamente</strong> las contraseñas por defecto de <code>admin@remaxzona.com</code> y <code>marketing@remaxzona.com</code>.</li>
+            <li><strong>Activa 2FA</strong> (autenticación de dos factores) en la cuenta de Administrador y guarda los códigos de recuperación.</li>
+            <li>Actualiza <strong>Contacto</strong>, <strong>Oficinas</strong>, <strong>Portada</strong> y carga las <strong>Propiedades reales</strong> con su enlace oficial de RE/MAX Perú, marcando de <strong>3 a 6 con la estrella (★)</strong> para que aparezcan en la portada.</li>
+        </ol>
+    </div>
+
+    <div class="section-block">
+        <h2>9. Checklist de verificación post-lanzamiento</h2>
+        <ul class="checklist">
+            <li><code>https://tudominio.com/</code> carga con candado HTTPS y favicon oficial de RE/MAX Zona.</li>
+            <li>Las <strong>Propiedades destacadas</strong> muestran foto, precio y su enlace <strong>«Más información →»</strong> abre la ficha en RE/MAX Perú.</li>
+            <li><code>https://tudominio.com/propiedades</code> filtra correctamente y pagina de 12 en 12.</li>
+            <li><code>/politica-de-privacidad</code> y <code>/terminos-y-condiciones</code> cargan desde el footer.</li>
+            <li><code>https://tudominio.com/robots.txt</code> muestra <code>Sitemap: https://tudominio.com/sitemap.xml</code>.</li>
+            <li><code>https://tudominio.com/sitemap.xml</code> y <code>https://tudominio.com/salud</code> responden <code>HTTP 200</code>.</li>
+            <li><code>https://tudominio.com/pagina-inexistente</code> muestra la página personalizada <strong>Error 404</strong> de RE/MAX Zona.</li>
+            <li><code>https://tudominio.com/.env</code> devuelve <strong>404</strong> (nunca accesible).</li>
+            <li>Registrar el sitio en <strong>Google Search Console</strong> y conectar un monitor (ej. UptimeRobot) a <code>/salud</code>.</li>
+        </ul>
+    </div>
+
+    <div class="section-block">
+        <h2>10. Solución rápida de problemas comunes en DirectAdmin</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Síntoma</th>
+                    <th>Causa probable</th>
+                    <th>Solución</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Error 500</strong> al abrir la web</td>
+                    <td>Apache restringe <code>Options -MultiViews</code> en <code>.htaccess</code></td>
+                    <td>Comenta la línea <code>Options -MultiViews -Indexes</code> en <code>public_html/.htaccess</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>No se ven fotos subidas</strong></td>
+                    <td>Symlink <code>storage</code> ausente o roto</td>
+                    <td>Vuelve a ejecutar el comando <code>ln -s</code> del paso 4.</td>
+                </tr>
+                <tr>
+                    <td><strong>Error de permisos</strong></td>
+                    <td>El usuario web no puede escribir en <code>storage/</code></td>
+                    <td>Ejecuta <code>chmod -R 775 storage bootstrap/cache</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>No refleja cambios de <code>.env</code></strong></td>
+                    <td>Configuración en caché</td>
+                    <td>Ejecuta <code>php artisan optimize:clear &amp;&amp; php artisan optimize</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Advertencia de <code>mysqldump</code></strong></td>
+                    <td>Hosting compartido restringe <code>proc_open</code></td>
+                    <td>El respaldo multimedia sigue operando; respalda la BD desde DirectAdmin.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <footer>RE/MAX Zona Inmobiliaria · Guía de Lanzamiento a Producción (DirectAdmin) · Documento operativo</footer>
+</body>
+</html>

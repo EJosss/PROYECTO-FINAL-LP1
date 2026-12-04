@@ -237,7 +237,7 @@ class ServicioRankingMensual
     {
         $periodo = RankingMensual::periodoActual();
         if (! RankingMensual::dentroDePlazoDeGestion($periodo['anio_publicacion'], $periodo['mes_publicacion'])) {
-            throw new DomainException('El plazo de gestión del ranking (días 1 al 3 del mes) ha finalizado. El ranking se encuentra bloqueado.');
+            throw new DomainException('El plazo de gestión del ranking (días 1 al ' . RankingMensual::DIA_LIMITE_GESTION . ' del mes) ha finalizado. El ranking se encuentra bloqueado.');
         }
 
         RankingMensual::firstOrCreate(
@@ -262,7 +262,7 @@ class ServicioRankingMensual
             in_array($ranking->estado, [RankingMensual::ESTADO_CERRADO, RankingMensual::ESTADO_VENCIDO], true)
             || ! RankingMensual::dentroDePlazoDeGestion((int) $ranking->anio_publicacion, (int) $ranking->mes_publicacion)
         ) {
-            throw new DomainException('El ranking ya se encuentra cerrado o fuera del plazo permitido de los primeros 3 días.');
+            throw new DomainException('El ranking ya se encuentra cerrado o fuera del plazo permitido de los primeros ' . RankingMensual::DIA_LIMITE_GESTION . ' días.');
         }
 
         return $ranking;

@@ -8,12 +8,15 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 // Componente Full-Page de Livewire 4: catálogo público con filtros reactivos sin recargar la página
 #[Layout('components.layouts.publico')]
 #[Title('Propiedades | RE/MAX Zona')]
 class PaginaPropiedades extends Component
 {
+    use WithPagination;
+
     // #[Url(except: '')] sincroniza el filtro con la barra de direcciones para poder compartir enlaces filtrados
     #[Url(except: '')]
     public string $busqueda = '';
@@ -24,10 +27,26 @@ class PaginaPropiedades extends Component
     #[Url(except: '')]
     public string $moneda = '';
 
+    public function updatingBusqueda(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingUbicacion(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingMoneda(): void
+    {
+        $this->resetPage();
+    }
+
     // Restablece los 3 filtros a vacío y limpia la URL automáticamente
     public function limpiarFiltros(): void
     {
         $this->reset(['busqueda', 'ubicacion', 'moneda']);
+        $this->resetPage();
     }
 
     public function render()
@@ -52,7 +71,7 @@ class PaginaPropiedades extends Component
             $consulta->where('moneda', $this->moneda);
         }
 
-        $propiedades = $consulta->orderBy('id')->get();
+        $propiedades = $consulta->orderBy('id')->paginate(12);
 
         // Extrae ubicaciones únicas de propiedades activas para poblar el selector desplegable
         $ubicacionesDisponibles = Propiedad::where('activo', true)
@@ -74,7 +93,7 @@ class PaginaPropiedades extends Component
         ])->layoutData([
             'metaDescription' => 'Explora el catálogo de propiedades disponibles en RE/MAX Zona: casas, departamentos, terrenos y locales comerciales con ficha oficial de RE/MAX Perú.',
             'canonicalUrl' => route('propiedades'),
-            'datosEstructurados' => Propiedad::construirDatosEstructuradosCatalogo($propiedades, 'Catálogo de propiedades RE/MAX Zona'),
+            'datosEstructurados' => Propiedad::construirDatosEstructuradosCatalogo($propiedades->items(), 'Catálogo de propiedades RE/MAX Zona'),
         ]);
     }
 }

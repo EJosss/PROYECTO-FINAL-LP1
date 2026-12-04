@@ -60,6 +60,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'timezone' => '-05:00',
+            'mysqldump_path' => env('MYSQLDUMP_PATH', 'mysqldump'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -81,6 +82,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'timezone' => '-05:00',
+            'mysqldump_path' => env('MYSQLDUMP_PATH', 'mysqldump'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

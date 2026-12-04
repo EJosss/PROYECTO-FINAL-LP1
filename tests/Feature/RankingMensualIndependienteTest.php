@@ -160,9 +160,18 @@ class RankingMensualIndependienteTest extends TestCase
         $this->assertDatabaseCount('posiciones_ranking', 4);
     }
 
+    public function test_dia_15_sigue_habilitado_para_gestionar_el_ranking(): void
+    {
+        $fechaDia15 = CarbonImmutable::create(2026, 11, 15, 23, 59, 0, 'America/Lima');
+        Carbon::setTestNow($fechaDia15);
+        CarbonImmutable::setTestNow($fechaDia15);
+
+        $this->assertTrue(RankingMensual::dentroDePlazoDeGestion(2026, 11));
+    }
+
     public function test_fuera_de_plazo_no_permite_modificar_el_ranking(): void
     {
-        $fechaFueraDePlazo = CarbonImmutable::create(2026, 11, 5, 10, 0, 0, 'America/Lima');
+        $fechaFueraDePlazo = CarbonImmutable::create(2026, 11, 16, 0, 1, 0, 'America/Lima');
         Carbon::setTestNow($fechaFueraDePlazo);
         CarbonImmutable::setTestNow($fechaFueraDePlazo);
 

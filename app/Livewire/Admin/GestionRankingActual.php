@@ -17,7 +17,7 @@ use Throwable;
 
 /**
  * Gestión del Ranking Mensual vigente ("Vendedores Estrella del Mes").
- * Solo editable durante los 3 primeros días del mes (America/Lima); delega transacciones,
+ * Solo editable durante los 15 primeros días del mes (America/Lima); delega transacciones,
  * bloqueos pesimistas (lockForUpdate), duplicados y publicación atómica a ServicioRankingMensual.
  */
 #[Layout('components.layouts.admin')]
@@ -246,7 +246,7 @@ class GestionRankingActual extends Component
         $this->resetErrorBag($campoFoto);
     }
 
-    // Valida plazo (días 1-3) y datos del puesto, y delega el guardado transaccional (lockForUpdate) a ServicioRankingMensual
+    // Valida plazo (días 1-15) y datos del puesto, y delega el guardado transaccional (lockForUpdate) a ServicioRankingMensual
     public function guardarPuesto(int $puesto, ServicioRankingMensual $servicio): void
     {
         if (! in_array($puesto, [1, 2, 3], true)) {
@@ -261,7 +261,7 @@ class GestionRankingActual extends Component
         $periodo = RankingMensual::periodoActual();
 
         if (! RankingMensual::dentroDePlazoDeGestion($periodo['anio_publicacion'], $periodo['mes_publicacion'])) {
-            $this->mensajeError = 'El plazo de gestión (días 1 al 3 del mes) ha finalizado. El ranking se encuentra bloqueado.';
+            $this->mensajeError = 'El plazo de gestión (días 1 al ' . RankingMensual::DIA_LIMITE_GESTION . ' del mes) ha finalizado. El ranking se encuentra bloqueado.';
 
             return;
         }
@@ -333,7 +333,7 @@ class GestionRankingActual extends Component
         }
     }
 
-    // Evalúa en tiempo real si hoy está dentro de los días 1-3 (America/Lima) y renderiza la vista del podio
+    // Evalúa en tiempo real si hoy está dentro de los días 1-15 (America/Lima) y renderiza la vista del podio
     public function render()
     {
         $periodo = RankingMensual::periodoActual();

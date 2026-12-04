@@ -180,7 +180,7 @@ class ServicioRespaldo
         }
 
         $rutaSql = $directorioDestino . DIRECTORY_SEPARATOR . 'base_datos.sql';
-        $binario = env('MYSQLDUMP_PATH', 'mysqldump');
+        $binario = (string) ($config['mysqldump_path'] ?? 'mysqldump');
 
         $argumentos = [
             $binario,
@@ -199,9 +199,20 @@ class ServicioRespaldo
             $variablesEntorno['MYSQL_PWD'] = (string) $config['password'];
         }
 
-        $resultado = Process::timeout(120)
-            ->env($variablesEntorno)
-            ->run($argumentos);
+        try {
+            $resultado = Process::timeout(120)
+                ->env($variablesEntorno)
+                ->run($argumentos);
+        } catch (\Throwable $e) {
+            if (is_file($rutaSql)) {
+                @unlink($rutaSql);
+            }
+
+            $mensaje = 'No se pudo invocar mysqldump en este servidor (proc_open restringido o binario no disponible). Usa respaldos de DirectAdmin para la BD.';
+            Log::channel('respaldos')->warning($mensaje, ['error' => $e->getMessage()]);
+
+            return ['archivo' => null, 'advertencia' => $mensaje];
+        }
 
         if (! $resultado->successful() || ! is_file($rutaSql) || filesize($rutaSql) === 0) {
             if (is_file($rutaSql)) {

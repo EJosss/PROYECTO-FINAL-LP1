@@ -152,6 +152,8 @@
                         </div>
                     @endforelse
                 </div>
+
+                <x-paginacion-catalogo :paginator="$propiedades" />
             </div>
         </section>
 

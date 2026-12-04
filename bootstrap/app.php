@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     // 2. Middlewares ("guardias") globales, redirecciones de sesión y alias de roles
     ->withMiddleware(function (Middleware $middleware): void {
+        // Confía en proxies inversos (Cloudflare / Nginx / balanceadores HTTPS) para IP real y esquema HTTPS
+        $middleware->trustProxies(at: '*');
+
         // Inyecta cabeceras HTTP de seguridad (CSP, HSTS, X-Frame-Options, etc.) en todas las respuestas
         $middleware->append(CabecerasSeguridad::class);
 

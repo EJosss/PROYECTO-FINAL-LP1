@@ -1104,3 +1104,40 @@ h2 {
     border-color: rgb(255 255 255 / 24%);
     color: #e2e8f0;
 }
+
+/* Paginación de catálogos públicos */
+.catalog-pagination {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.catalog-pagination__btn {
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid #003da5;
+    background: #ffffff;
+    color: #003da5;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.catalog-pagination__btn:hover:not(:disabled) {
+    background: #003da5;
+    color: #ffffff;
+}
+
+.catalog-pagination__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.catalog-pagination__info {
+    font-size: 0.95rem;
+    color: #334155;
+    font-weight: 500;
+}

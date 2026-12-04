@@ -8,10 +8,13 @@ use App\Models\Propiedad;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.publico')]
 class PaginaPropiedadesOficina extends Component
 {
+    use WithPagination;
+
     public string $slugOficina = '';
     public string $codigoOficina = '';
     public string $nombreOficina = '';
@@ -38,9 +41,25 @@ class PaginaPropiedadesOficina extends Component
         $this->nombreOficina = Propiedad::OFICINAS[$this->codigoOficina];
     }
 
+    public function updatingBusqueda(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingUbicacion(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingMoneda(): void
+    {
+        $this->resetPage();
+    }
+
     public function limpiarFiltros(): void
     {
         $this->reset(['busqueda', 'ubicacion', 'moneda']);
+        $this->resetPage();
     }
 
     public function render()
@@ -69,7 +88,7 @@ class PaginaPropiedadesOficina extends Component
             $consulta->where('moneda', $this->moneda);
         }
 
-        $propiedades = $consulta->orderBy('id')->get();
+        $propiedades = $consulta->orderBy('id')->paginate(12);
 
         $ubicacionesDisponibles = (clone $consultaBase)
             ->whereNotNull('ubicacion')
@@ -96,7 +115,7 @@ class PaginaPropiedadesOficina extends Component
             ->layoutData([
                 'metaDescription' => 'Propiedades disponibles en la oficina ' . $this->nombreOficina . ' de RE/MAX Zona. Consulta precios, ubicación y ficha oficial en RE/MAX Perú.',
                 'canonicalUrl' => route('oficinas.propiedades', $this->slugOficina),
-                'datosEstructurados' => Propiedad::construirDatosEstructuradosCatalogo($propiedades, 'Propiedades Oficina ' . $this->nombreOficina),
+                'datosEstructurados' => Propiedad::construirDatosEstructuradosCatalogo($propiedades->items(), 'Propiedades Oficina ' . $this->nombreOficina),
             ]);
     }
 }

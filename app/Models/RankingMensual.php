@@ -9,12 +9,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Cabecera del Ranking Mensual ("Vendedores Estrella del Mes").
- * Ciclo de vida: BORRADOR -> PUBLICADO -> CERRADO (o BORRADOR -> VENCIDO si pasa el día 3 sin publicar).
+ * Ciclo de vida: BORRADOR -> PUBLICADO -> CERRADO (o BORRADOR -> VENCIDO si pasa el día 15 sin publicar).
  * Protegido en doble capa: hooks booted() en Eloquent + Triggers BEFORE en MySQL (migración 0004).
  */
 class RankingMensual extends Model
 {
     protected $table = 'rankings_mensuales';
+
+    // Día límite calendario mensual para preparar, editar o publicar el ranking (días 1 al 15)
+    public const DIA_LIMITE_GESTION = 15;
 
     // Estados oficiales del ciclo de vida de cada período mensual
     public const ESTADO_BORRADOR = 'BORRADOR';
@@ -65,7 +68,7 @@ class RankingMensual extends Model
     {
         static::creating(function (RankingMensual $ranking) {
             if (! self::dentroDePlazoDeGestion((int) $ranking->anio_publicacion, (int) $ranking->mes_publicacion)) {
-                throw new DomainException('Solo se puede crear o preparar el ranking durante los 3 primeros días calendario del mes de publicación (America/Lima).');
+                throw new DomainException('Solo se puede crear o preparar el ranking durante los ' . self::DIA_LIMITE_GESTION . ' primeros días calendario del mes de publicación (America/Lima).');
             }
         });
 
@@ -77,13 +80,13 @@ class RankingMensual extends Model
                 throw new DomainException('Los rankings cerrados o vencidos son históricos y no pueden modificarse.');
             }
 
-            // Si estamos fuera del plazo de los 3 primeros días, solo se permite la transición interna controlada de cierre
+            // Si estamos fuera del plazo de los 15 primeros días, solo se permite la transición interna controlada de cierre
             $anioPub = (int) $ranking->getOriginal('anio_publicacion');
             $mesPub = (int) $ranking->getOriginal('mes_publicacion');
 
             if (! self::dentroDePlazoDeGestion($anioPub, $mesPub)) {
                 if (! $ranking->esTransicionInternaDeCierre()) {
-                    throw new DomainException('El plazo de gestión del ranking (días 1 al 3 del mes) ha finalizado. El ranking se encuentra bloqueado.');
+                    throw new DomainException('El plazo de gestión del ranking (días 1 al ' . self::DIA_LIMITE_GESTION . ' del mes) ha finalizado. El ranking se encuentra bloqueado.');
                 }
             }
         });
@@ -94,7 +97,7 @@ class RankingMensual extends Model
             }
 
             if (! self::dentroDePlazoDeGestion((int) $ranking->anio_publicacion, (int) $ranking->mes_publicacion)) {
-                throw new DomainException('No se puede eliminar un ranking fuera de los 3 primeros días del mes.');
+                throw new DomainException('No se puede eliminar un ranking fuera de los ' . self::DIA_LIMITE_GESTION . ' primeros días del mes.');
             }
         });
     }
@@ -116,7 +119,7 @@ class RankingMensual extends Model
     }
 
     /**
-     * Verifica en tiempo real contra el reloj de America/Lima si hoy es día 1, 2 o 3
+     * Verifica en tiempo real contra el reloj de America/Lima si hoy está entre el día 1 y el día 15
      * del mes y año de publicación indicados.
      */
     public static function dentroDePlazoDeGestion(int $anioPublicacion, int $mesPublicacion): bool
@@ -126,7 +129,7 @@ class RankingMensual extends Model
         return (int) $ahora->year === $anioPublicacion
             && (int) $ahora->month === $mesPublicacion
             && (int) $ahora->day >= 1
-            && (int) $ahora->day <= 3;
+            && (int) $ahora->day <= self::DIA_LIMITE_GESTION;
     }
 
     public function puedeModificarse(): bool
